@@ -1,4 +1,5 @@
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
 import { CsvParser, CsvSerializer, CsvChunkWriter, TextCodec } from '../app/core/Csv.ts';
 import { QUOTED_EMPTY_CELL } from '../app/core/Dataframe.ts';
 
@@ -292,6 +293,14 @@ export function runCsvSerializerTests(): { passed: number; failed: number } {
   // =========================================================================
   // 11. Format Serialization: HTML Table Export (serializeHtml)
   // =========================================================================
+  test('HTML Export: inline the editor font stack with quoted family names', () => {
+    const css = readFileSync(new URL('../app/style.css', import.meta.url), 'utf8');
+    const fontFamily = css.match(/--font-family-mono:\s*([^;]+)/)?.[1];
+    const html = CsvSerializer.format('html', [['name'], ['Anna']], { hasHeader: true, fontFamily });
+    const expected = '"inconsolata", "SF Mono", Consolas, "DejaVu Sans Mono", "Roboto Mono", "Courier New", Courier, monospace';
+    assert.ok(html.match(/^<table style="([^"]+)"/)?.[1].includes(`font-family:${expected.replaceAll('"', '&quot;')};`));
+  });
+
   test('HTML Export: serializeHtml with hasHeader=true renders <thead><th> and <tbody><td> with Excel text format', () => {
     const serializer = new CsvSerializer();
     const data = [

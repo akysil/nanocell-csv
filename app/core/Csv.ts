@@ -1119,7 +1119,7 @@ export class CsvSerializer {
     return this.serialize(matrix, { ...dialect, delimiter: '\t' });
   }
 
-  serializeHtml(matrix: readonly (readonly CellValue[])[], options?: { hasHeader?: boolean }): string {
+  serializeHtml(matrix: readonly (readonly CellValue[])[], options?: { hasHeader?: boolean; fontFamily?: string }): string {
     if (!matrix || matrix.length === 0 || matrix[0].length === 0) return '';
     const hasHeader = Boolean(options?.hasHeader && matrix.length > 1);
     const preserveEmpty = Boolean(this.dialect.preserveQuotedEmpty);
@@ -1146,13 +1146,13 @@ export class CsvSerializer {
     }
     sections.push(`<tbody>${bodyRows.join('')}</tbody>`);
 
-    return `<table style="border-collapse:collapse;font-family:monospace;font-size:13px;">${sections.join('')}</table>`;
+    return `<table style="border-collapse:collapse;font-family:${escapeHtml(options?.fontFamily || 'monospace')};font-size:13px;">${sections.join('')}</table>`;
   }
 
   static format(
     format: string,
     matrix: readonly (readonly CellValue[])[],
-    options?: { pretty?: boolean; hasHeader?: boolean; preserveQuotedEmpty?: boolean; csvDialect?: Partial<CsvDialect> }
+    options?: { pretty?: boolean; hasHeader?: boolean; fontFamily?: string; preserveQuotedEmpty?: boolean; csvDialect?: Partial<CsvDialect> }
   ): string {
     const preserveQuotedEmpty = Boolean(options?.preserveQuotedEmpty);
     if (format === 'csv') return new CsvSerializer({ ...options?.csvDialect, preserveQuotedEmpty }).serialize(matrix);
@@ -1160,7 +1160,7 @@ export class CsvSerializer {
     const hasHeader = Boolean(options?.hasHeader);
     if (format === 'json') return s.serializeJson(matrix, { pretty: options?.pretty ?? true, hasHeader });
     if (format === 'md') return s.serializeMarkdown(matrix, { hasHeader });
-    if (format === 'html') return s.serializeHtml(matrix, { hasHeader });
+    if (format === 'html') return s.serializeHtml(matrix, options);
     return s.serialize(matrix);
   }
 }
