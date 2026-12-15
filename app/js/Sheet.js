@@ -1347,6 +1347,10 @@ export class Sheet extends HTMLElement {
     return false;
   }
 
+  _copyFontFamily() {
+    return getComputedStyle(this).getPropertyValue('--font-family-mono').trim();
+  }
+
   copySelectionData() {
     if (!this._ensureIndexedSelectionCached('Copy')) return { text: '', html: '' };
     const { matrix, hasHeader } = this.getCopyMatrix();
@@ -1354,7 +1358,7 @@ export class Sheet extends HTMLElement {
     const text = serializer.serialize(matrix);
     const cellCount = matrix.length * (matrix[0]?.length || 0);
     const html = (Boolean(settings.copyPasteHtml) && cellCount > 1)
-      ? serializer.serializeHtml(matrix, { hasHeader })
+      ? serializer.serializeHtml(matrix, { hasHeader, fontFamily: this._copyFontFamily() })
       : '';
     return { text, html };
   }
@@ -1370,6 +1374,7 @@ export class Sheet extends HTMLElement {
       pretty: true,
       hasHeader,
       preserveQuotedEmpty: isPreserveQuotedEmpty(),
+      fontFamily: format === 'html' ? this._copyFontFamily() : undefined,
       csvDialect: baseCsvDialect ? { ...baseCsvDialect, allowNewlinesOnSave: true } : undefined,
     });
     return copyWithFeedback(text, message, { html: format === 'html' ? text : '' });
