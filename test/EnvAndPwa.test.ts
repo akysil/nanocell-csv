@@ -1,4 +1,6 @@
 import assert from 'node:assert';
+import { buildCommandCatalog } from '../app/core/catalog.ts';
+import { getShortcutKey } from '../app/js/utils.js';
 import {
   PWA_INSTALLED_KEY,
   detectEnvironment,
@@ -116,6 +118,19 @@ export async function runEnvAndPwaTests(): Promise<{ passed: number; failed: num
   }
 
   console.log('\n--- Running Environment & PWA State Manager Test Suite ---');
+
+  await test('Command catalog shortcuts are unique and Ctrl+Shift+H belongs to header validation', () => {
+    const commands = buildCommandCatalog();
+    const shortcuts = new Map<string, string>();
+    for (const [id, { key, ctrl, shift, alt }] of Object.entries(commands)) {
+      if (!key) continue;
+      const shortcut = getShortcutKey(key, ctrl, shift, alt);
+      assert.ok(!shortcuts.has(shortcut), `${id} and ${shortcuts.get(shortcut)} share ${shortcut}`);
+      shortcuts.set(shortcut, id);
+    }
+    assert.strictEqual(shortcuts.get(getShortcutKey('H', true, true, false)), 'validateHeaders');
+    assert.strictEqual(commands.about.key, undefined);
+  });
 
   await test('Detects Windows 10/11 + Chrome and capabilities accurately', () => {
     const res = detectEnvironment({
