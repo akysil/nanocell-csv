@@ -251,6 +251,30 @@ export function runCsvSerializerTests(): { passed: number; failed: number } {
     ]);
   });
 
+  test('JSON Export: preserves columns when generated suffixes collide with literal headers', () => {
+    const serializer = new CsvSerializer();
+    const data = [['a', 'a', 'a_2'], ['1', '2', '3']];
+    assert.deepStrictEqual(JSON.parse(serializer.serializeJson(data)), [
+      { a: '1', a_2: '2', a_2_2: '3' }
+    ]);
+
+    const occupied = [['a', 'a_2', 'a_3', ' a '], ['1', '2', '3', '4']];
+    assert.deepStrictEqual(JSON.parse(serializer.serializeJson(occupied)), [
+      { a: '1', a_2: '2', a_3: '3', a_4: '4' }
+    ]);
+  });
+
+  test('JSON Export: preserves empty and matching literal headers in either order', () => {
+    const serializer = new CsvSerializer();
+    const row = ['1', '2'];
+    assert.deepStrictEqual(JSON.parse(serializer.serializeJson([['', 'col_1'], row])), [
+      { col_1: '1', col_1_2: '2' }
+    ]);
+    assert.deepStrictEqual(JSON.parse(serializer.serializeJson([['col_2', ''], row])), [
+      { col_2: '1', col_2_2: '2' }
+    ]);
+  });
+
   // =========================================================================
   // 10. Format Serialization: Markdown & TSV Export
   // =========================================================================
