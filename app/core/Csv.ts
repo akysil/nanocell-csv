@@ -1059,9 +1059,12 @@ export class CsvSerializer {
     const seenHeaders = new Map<string, number>();
     const headers = matrix[0].map((h, colIdx) => {
       const key = displayCellValue(h).trim() || `col_${colIdx + 1}`;
-      const count = seenHeaders.get(key) ?? 0;
-      seenHeaders.set(key, count + 1);
-      return count > 0 ? `${key}_${count + 1}` : key;
+      let candidate = key;
+      let suffix = seenHeaders.get(key) ?? 1;
+      while (seenHeaders.has(candidate)) candidate = `${key}_${++suffix}`;
+      seenHeaders.set(key, suffix);
+      seenHeaders.set(candidate, 1);
+      return candidate;
     });
 
     const records = matrix.slice(1).map(row => {
